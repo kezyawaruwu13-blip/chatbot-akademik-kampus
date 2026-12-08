@@ -57,20 +57,24 @@ body {
 }
 
 .logo-badge {
-    width: 42px;
-    height: 42px;
-    min-width: 42px;
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
     border-radius: 12px;
-    background-color: rgba(255, 255, 255, 0.16);
+    background-color: #ffffff;
+    padding: 4px;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+    overflow: hidden;
 }
 
-.logo-badge svg {
-    width: 24px;
-    height: 24px;
+.header-logo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
 }
 
 .header-info {
@@ -367,9 +371,10 @@ body {
     }
 
     .logo-badge {
-        width: 36px;
-        height: 36px;
-        min-width: 36px;
+        width: 40px;
+        height: 40px;
+        min-width: 40px;
+        padding: 3px;
     }
 
     .header-title {
