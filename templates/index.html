@@ -3,37 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chatbot Akademik Kampus</title>
-    <!-- Font modern agar nyaman dibaca -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Menghubungkan file CSS dari folder static -->
+    <title>Chatbot Akademik Universitas Nias (UNIAS)</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-    <div class="app-wrapper">
-        <!-- HEADER IDENTITAS CHATBOT -->
+    <div class="app-container">
+        <!-- Header Utama Chatbot UNIAS -->
         <header class="chat-header">
             <div class="header-left">
-                <!-- Ilustrasi / Ikon Asisten Virtual Akademik -->
-                <div class="bot-logo" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <div class="logo-badge" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
                         <path d="M6 12v5c3 3 9 3 12 0v-5"/>
                     </svg>
                 </div>
                 <div class="header-info">
-                    <h1>Chatbot Akademik Kampus</h1>
-                    <p class="status-text">
-                        <span class="status-dot"></span>
-                        Asisten Virtual Informasi &amp; Administrasi Akademik
-                    </p>
+                    <h1 class="header-title">Chatbot Akademik Universitas Nias</h1>
+                    <p class="header-subtitle">Asisten Virtual Informasi &amp; Administrasi Akademik UNIAS</p>
                 </div>
             </div>
-
-            <button type="button" id="reset-btn" class="reset-btn" title="Mulai percakapan baru">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <button type="button" id="reset-btn" class="reset-btn" title="Mulai ulang percakapan">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
                     <path d="M3 3v5h5"/>
                 </svg>
@@ -41,9 +31,8 @@
             </button>
         </header>
 
-        <!-- AREA UTAMA PERCAKAPAN -->
+        <!-- Area Percakapan -->
         <main id="chat-box" class="chat-box" aria-live="polite">
-            <!-- Pesan Pembuka dari Chatbot -->
             <div class="message-row bot-row">
                 <div class="avatar bot-avatar" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -54,40 +43,36 @@
                     </svg>
                 </div>
                 <div class="bubble bot-bubble">
-                    <p>Halo! Selamat datang di layanan <strong>Chatbot Akademik Kampus</strong>.</p>
-                    <p>Saya siap membantu menjawab pertanyaan seputar KRS, KHS, SKS, pembayaran Virtual Account (VA), surat aktif kuliah, cuti akademik, maupun jadwal ujian. Silakan pilih contoh pertanyaan di bawah atau ketik pertanyaanmu langsung!</p>
+                    <p><strong>Halo! Selamat datang di layanan Chatbot Akademik Universitas Nias (UNIAS).</strong></p>
+                    <p>Saya siap membantu mahasiswa UNIAS menjawab pertanyaan seputar KRS, KHS, SKS, pembayaran Virtual Account (VA), surat aktif kuliah, cuti akademik, maupun jadwal ujian. Silakan pilih contoh pertanyaan di bawah, ketik pertanyaanmu langsung, atau kunjungi portal resmi <a href="https://unias.ac.id/" target="_blank" rel="noopener noreferrer">unias.ac.id</a>.</p>
                 </div>
             </div>
         </main>
 
-        <!-- BAGIAN BAWAH: CONTOH PERTANYAAN & INPUT PESAN -->
+        <!-- Bagian Pertanyaan Populer & Input -->
         <footer class="chat-footer">
-            <!-- Daftar Contoh Pertanyaan yang Dapat Diklik -->
             <div class="suggestions-container">
-                <span class="suggestions-label">Pertanyaan populer:</span>
-                <div class="suggestions-list" id="suggestions-list">
-                    <button type="button" class="suggestion-chip" data-question="Apa itu KRS dan bagaimana cara mengisinya?">Apa itu KRS &amp; cara mengisinya?</button>
-                    <button type="button" class="suggestion-chip" data-question="Bagaimana cara melakukan pembayaran uang kuliah melalui Virtual Account (VA)?">Cara bayar via Virtual Account</button>
-                    <button type="button" class="suggestion-chip" data-question="Bagaimana jika kode VA tidak dapat digunakan?">Kode VA tidak bisa digunakan</button>
-                    <button type="button" class="suggestion-chip" data-question="Bagaimana cara mengurus KRS yang belum diverifikasi?">KRS belum diverifikasi</button>
-                    <button type="button" class="suggestion-chip" data-question="Bagaimana cara mengurus surat aktif kuliah?">Urus surat aktif kuliah</button>
-                    <button type="button" class="suggestion-chip" data-question="Bagaimana prosedur pengajuan cuti akademik?">Prosedur cuti akademik</button>
+                <span class="suggestions-label">Pertanyaan populer UNIAS:</span>
+                <div class="suggestions-list">
+                    <button type="button" class="suggestion-chip" data-question="Apa itu KRS di Universitas Nias dan bagaimana cara mengisinya?">Apa itu KRS &amp; cara mengisinya?</button>
+                    <button type="button" class="suggestion-chip" data-question="Bagaimana cara bayar biaya kuliah via Virtual Account di UNIAS?">Cara bayar via Virtual Account</button>
+                    <button type="button" class="suggestion-chip" data-question="Apa yang harus dilakukan jika kode VA UNIAS tidak bisa digunakan?">Kode VA tidak bisa digunakan</button>
+                    <button type="button" class="suggestion-chip" data-question="Bagaimana jika KRS saya di SIAKAD UNIAS belum diverifikasi?">KRS belum diverifikasi</button>
+                    <button type="button" class="suggestion-chip" data-question="Bagaimana prosedur mengurus surat keterangan aktif kuliah di Universitas Nias?">Urus surat aktif kuliah</button>
                 </div>
             </div>
 
-            <!-- Form Ketik Pertanyaan & Tombol Kirim -->
-            <form id="chat-form" class="input-form">
+            <form id="chat-form" class="chat-input-form">
                 <input
                     type="text"
                     id="user-input"
-                    class="user-input"
-                    placeholder="Ketik pertanyaan akademik Anda di sini..."
+                    placeholder="Ketik pertanyaan akademik Universitas Nias di sini..."
                     autocomplete="off"
                     required
                 >
-                <button type="submit" id="send-btn" class="send-btn" aria-label="Kirim pesan">
+                <button type="submit" id="send-btn" class="send-btn">
                     <span>Kirim</span>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <line x1="22" y1="2" x2="11" y2="13"/>
                         <polygon points="22 2 15 22 11 13 2 9 22 2"/>
                     </svg>
@@ -96,7 +81,6 @@
         </footer>
     </div>
 
-    <!-- Menghubungkan file JavaScript dari folder static -->
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 </body>
 </html>
