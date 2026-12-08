@@ -6,11 +6,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const resetBtn = document.getElementById("reset-btn");
     const suggestionChips = document.querySelectorAll(".suggestion-chip");
 
-    // Menyimpan riwayat percakapan selama sesi berlangsung
     let chatHistory = [];
     let isProcessing = false;
 
-    // Fungsi keamanan agar karakter HTML dari input tidak merusak tampilan
     function escapeHTML(str) {
         return str
             .replace(/&/g, "&amp;")
@@ -20,22 +18,17 @@ document.addEventListener("DOMContentLoaded", () => {
             .replace(/'/g, "&#039;");
     }
 
-    // Mengubah format teks sederhana dari AI (tebal & baris baru) menjadi HTML yang rapi
     function formatBotResponse(rawText) {
         let safeText = escapeHTML(rawText);
-        // Mengubah **teks** menjadi <strong>teks</strong>
         safeText = safeText.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
-        // Mengubah baris baru menjadi <br>
         safeText = safeText.replace(/\n/g, "<br>");
         return safeText;
     }
 
-    // Menggulir area chat otomatis ke pesan paling bawah
     function scrollToBottom() {
         chatBox.scrollTop = chatBox.scrollHeight;
     }
 
-    // Menambahkan gelembung pesan mahasiswa atau chatbot ke layar
     function appendMessage(sender, text) {
         const row = document.createElement("div");
         row.classList.add("message-row", sender === "user" ? "user-row" : "bot-row");
@@ -69,7 +62,6 @@ document.addEventListener("DOMContentLoaded", () => {
         scrollToBottom();
     }
 
-    // Menampilkan indikator saat chatbot sedang memproses jawaban
     function showTypingIndicator() {
         const row = document.createElement("div");
         row.className = "message-row bot-row";
@@ -97,7 +89,6 @@ document.addEventListener("DOMContentLoaded", () => {
         scrollToBottom();
     }
 
-    // Menghapus indikator loading setelah jawaban diterima
     function removeTypingIndicator() {
         const typingRow = document.getElementById("typing-row");
         if (typingRow) {
@@ -105,7 +96,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // Mengirim pertanyaan ke backend Flask (/chat)
     async function sendMessage(messageText) {
         const trimmedMessage = messageText.trim();
         if (!trimmedMessage || isProcessing) return;
@@ -114,12 +104,13 @@ document.addEventListener("DOMContentLoaded", () => {
         userInput.disabled = true;
         sendBtn.disabled = true;
 
-        // 1. Tampilkan pesan mahasiswa ke layar
         appendMessage("user", trimmedMessage);
         userInput.value = "";
-
-        // 2. Tampilkan animasi chatbot sedang memproses jawaban
         showTypingIndicator();
+
+        // Batas waktu tunggu 60 detik agar selaras dengan backend
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 60000);
 
         try {
             const response = await fetch("/chat", {
@@ -130,24 +121,36 @@ document.addEventListener("DOMContentLoaded", () => {
                 body: JSON.stringify({
                     message: trimmedMessage,
                     history: chatHistory
-                })
+                }),
+                signal: controller.signal
             });
 
+            clearTimeout(timeoutId);
             const data = await response.json();
             removeTypingIndicator();
 
             const botReply = data.reply || "Maaf, tidak ada respons dari server.";
             appendMessage("bot", botReply);
 
-            // Simpan percakapan ke riwayat sesi
-            chatHistory.push({ role: "user", text: trimmedMessage });
-            chatHistory.push({ role: "model", text: botReply });
+            if (response.ok) {
+                chatHistory.push({ role: "user", text: trimmedMessage });
+                chatHistory.push({ role: "model", text: botReply });
+            }
         } catch (error) {
+            clearTimeout(timeoutId);
             removeTypingIndicator();
-            appendMessage(
-                "bot",
-                "Maaf, gagal terhubung ke server. Pastikan server Python Flask sedang berjalan dan coba lagi."
-            );
+
+            if (error.name === "AbortError") {
+                appendMessage(
+                    "bot",
+                    "Waktu tunggu habis karena jaringan atau server AI sedang lambat. Silakan kirim ulang pertanyaan Anda."
+                );
+            } else {
+                appendMessage(
+                    "bot",
+                    "Gagal terhubung ke server lokal. Pastikan server Python Flask di VS Code sedang aktif dan coba lagi."
+                );
+            }
             console.error("Fetch error:", error);
         } finally {
             isProcessing = false;
@@ -157,13 +160,11 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // Event saat tombol Kirim diklik atau tombol Enter ditekan
     chatForm.addEventListener("submit", (event) => {
         event.preventDefault();
         sendMessage(userInput.value);
     });
 
-    // Event saat salah satu contoh pertanyaan diklik
     suggestionChips.forEach((chip) => {
         chip.addEventListener("click", () => {
             const question = chip.getAttribute("data-question");
@@ -173,7 +174,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    // Event tombol Reset untuk membersihkan sesi percakapan
     resetBtn.addEventListener("click", () => {
         if (isProcessing) return;
         chatHistory = [];
@@ -188,7 +188,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     </svg>
                 </div>
                 <div class="bubble bot-bubble">
-                    <p>Percakapan telah diatur ulang. Ada informasi akademik kampus lain yang ingin Anda tanyakan?</p>
+                    <p>Percakapan telah diatur ulang. Ada informasi akademik Universitas Nias (UNIAS) lain yang ingin Anda tanyakan?</p>
                 </div>
             </div>
         `;
