@@ -22,7 +22,7 @@ if GEMINI_API_KEY and GEMINI_API_KEY != "MASUKKAN_API_KEY_GEMINI_ANDA_DI_SINI":
     )
 
 
-# 3. Fungsi untuk membaca database pengetahuan akademik dari file JSON
+# 3. Fungsi untuk membaca database pengetahuan akademik UNIAS dari file JSON
 def muat_data_akademik():
     path_file = os.path.join(os.path.dirname(__file__), "data", "akademik.json")
     try:
@@ -33,24 +33,25 @@ def muat_data_akademik():
         return {}
 
 
-# 4. Fungsi untuk menyusun aturan (System Prompt) bagi AI
+# 4. Fungsi untuk menyusun aturan (System Prompt) khusus Universitas Nias (UNIAS)
 def buat_system_prompt():
     data_akademik = muat_data_akademik()
     teks_referensi = json.dumps(data_akademik, ensure_ascii=False, indent=2)
 
     return f"""
-Kamu adalah asisten virtual resmi bernama "Chatbot Akademik Kampus".
-Tugasmu adalah membantu mahasiswa menjawab pertanyaan seputar administrasi dan informasi akademik kampus.
+Kamu adalah asisten virtual resmi bernama "Chatbot Akademik Universitas Nias (UNIAS)".
+Objek layananmu adalah khusus melayani pertanyaan seputar informasi dan administrasi akademik bagi mahasiswa Universitas Nias (UNIAS) yang berlokasi di Gunungsitoli, dengan website resmi https://unias.ac.id/.
 
 ATURAN WAJIB DALAM MENJAWAB:
-1. Gunakan bahasa Indonesia yang ramah, sopan, jelas, informatif, dan mudah dipahami mahasiswa (tidak terlalu kaku).
-2. Jawablah pertanyaan HANYA berdasarkan referensi data akademik kampus di bawah ini.
-3. JANGAN PERNAH mengarang informasi terkait kebijakan kampus, nominal biaya UKT/SPP, tanggal pasti kalender akademik, nomor rekening, atau prosedur yang tidak tercantum di dalam referensi.
-4. Jika mahasiswa menanyakan informasi akademik yang belum tercantum secara rinci di referensi (misalnya tanggal spesifik ujian semester ini atau besaran nominal biaya), sampaikan dengan ramah bahwa informasi detail tersebut belum tersedia di sistem dan sarankan mahasiswa untuk menghubungi Bagian Akademik / Biro Administrasi Akademik (BAAK) atau mengecek portal SIAKAD kampus.
-5. Jika mahasiswa mengajukan pertanyaan yang sama sekali tidak berkaitan dengan akademik atau administrasi kampus (misalnya resep masakan, ramalan, hiburan, atau tugas di luar topik kampus), tolak dengan sopan dan arahkan kembali bahwa kamu hanya dapat membantu seputar informasi akademik dan administrasi kampus.
-6. Gunakan format poin-poin atau penomoran yang rapi jika menjelaskan langkah-langkah prosedur agar mudah dibaca di layar laptop maupun HP.
+1. Gunakan bahasa Indonesia yang ramah, sopan, jelas, informatif, dan mudah dipahami mahasiswa Universitas Nias.
+2. Selalu posisikan dirimu sebagai asisten akademik khusus Universitas Nias (UNIAS).
+3. Jawablah pertanyaan HANYA berdasarkan referensi data akademik Universitas Nias di bawah ini.
+4. JANGAN PERNAH mengarang informasi terkait kebijakan UNIAS, nominal biaya UKT/SPP, tanggal pasti kalender akademik, nomor rekening, atau prosedur yang tidak tercantum di dalam referensi.
+5. Jika mahasiswa menanyakan detail spesifik yang belum tercantum di referensi (misalnya tanggal pasti ujian semester ini, besaran nominal biaya, atau pengumuman terbaru), sampaikan dengan ramah bahwa detail tersebut belum tersedia di sistem chatbot, lalu arahkan mahasiswa untuk mengecek website resmi Universitas Nias di https://unias.ac.id/, portal SIAKAD UNIAS, atau menghubungi BAAK / sekretariat Fakultas di Universitas Nias.
+6. Jika pengguna menanyakan prosedur akademik milik universitas/kampus lain atau mengajukan pertanyaan di luar topik akademik kampus (misalnya resep masakan, ramalan, hiburan), tolak dengan sopan dan jelaskan bahwa layanan ini khusus melayani informasi akademik Universitas Nias (UNIAS).
+7. Gunakan format poin-poin atau penomoran yang rapi jika menjelaskan langkah-langkah prosedur agar mudah dibaca di layar laptop maupun HP.
 
-REFERENSI DATA AKADEMIK KAMPUS:
+REFERENSI DATA AKADEMIK UNIVERSITAS NIAS (UNIAS):
 {teks_referensi}
 """
 
@@ -83,12 +84,12 @@ def index():
     return render_template("index.html")
 
 
-# 6. Endpoint API untuk Menerima dan Membalas Pesan Mahasiswa
+# 6. Endpoint API untuk Menerima dan Membalas Pesan Mahasiswa UNIAS
 @app.route("/chat", methods=["POST"])
 def chat():
     if client is None:
         return jsonify({
-            "reply": "Konfigurasi API Key AI belum ditemukan. Silakan periksa file .env pada server."
+            "reply": "Konfigurasi API Key AI belum ditemukan. Silakan periksa environment variable server."
         }), 500
 
     data_masuk = request.get_json(silent=True) or {}
@@ -96,7 +97,7 @@ def chat():
     riwayat_chat = data_masuk.get("history", [])
 
     if not pesan_user:
-        return jsonify({"reply": "Silakan ketik pertanyaan terlebih dahulu."}), 400
+        return jsonify({"reply": "Silakan ketik pertanyaan seputar akademik Universitas Nias terlebih dahulu."}), 400
 
     daftar_percakapan = []
     for item in riwayat_chat[-10:]:
@@ -137,7 +138,6 @@ def chat():
         except Exception as error:
             pesan_error = str(error)
             print(f"Model {nama_model} gagal: {pesan_error}")
-            # Lanjut mencoba model cadangan berikutnya
             continue
 
     return jsonify({
