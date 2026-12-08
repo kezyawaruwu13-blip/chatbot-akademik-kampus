@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chatbot Akademik Universitas Nias (UNIAS)</title>
+    <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='img/logo-unias.jpg') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
@@ -11,11 +12,12 @@
         <!-- Header Utama Chatbot UNIAS -->
         <header class="chat-header">
             <div class="header-left">
-                <div class="logo-badge" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
-                        <path d="M6 12v5c3 3 9 3 12 0v-5"/>
-                    </svg>
+                <div class="logo-badge">
+                    <img
+                        src="{{ url_for('static', filename='img/logo-unias.jpg') }}"
+                        alt="Logo Universitas Nias (UNIAS)"
+                        class="header-logo"
+                    >
                 </div>
                 <div class="header-info">
                     <h1 class="header-title">Chatbot Akademik Universitas Nias</h1>
