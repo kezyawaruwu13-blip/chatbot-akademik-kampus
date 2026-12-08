@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
-# 1. Memuat konfigurasi rahasia dari file .env (untuk lokal)
+# 1. Memuat konfigurasi rahasia dari file .env
 load_dotenv()
 
 app = Flask(__name__)
@@ -32,14 +32,25 @@ def muat_data_akademik():
         return {}
 
 
-# 4. Jalur Instan Lokal (0 Detik & 0 Kuota API) untuk Topik UNIAS
+# 4. Jalur Instan Lokal (0 Detik) untuk Topik Utama UNIAS & Sapaan
 def cari_jawaban_instan(pesan_user, data):
     if not data:
         return None
 
     teks = pesan_user.lower().strip()
 
-    # Penolakan sopan jika menanyakan kampus lain
+    # Sapaan & ucapan terima kasih
+    if teks in ("halo", "hai", "hi", "hello", "selamat pagi", "selamat siang", "selamat sore", "selamat malam", "permisi", "p"):
+        return (
+            "Halo! Selamat datang di **Chatbot Akademik Universitas Nias (UNIAS)**. "
+            "Ada informasi seputar KRS, KHS, SKS, Virtual Account (VA), beasiswa, surat aktif kuliah, "
+            "cuti akademik, atau jadwal ujian UNIAS yang bisa saya bantu?"
+        )
+
+    if any(k in teks for k in ("terima kasih", "makasih", "thanks", "thank you")):
+        return "Sama-sama! Jika ada informasi akademik Universitas Nias (UNIAS) lainnya yang ingin ditanyakan, silakan ketik di sini ya."
+
+    # Penolakan sopan jika menanyakan prosedur akademik kampus lain
     kampus_lain = ("universitas indonesia", "ugm", "itb", "usu", "unimed", "unp", "ipb", "unair", "undip", "kampus lain")
     if any(k in teks for k in kampus_lain):
         return (
@@ -160,31 +171,11 @@ def cari_jawaban_instan(pesan_user, data):
                 f"{kontak.get('saran_layanan', '')}"
             )
 
-    # L. Filter cepat untuk pertanyaan di luar topik akademik kampus
-    kata_kunci_akademik = (
-        "krs", "khs", "sks", "va", "virtual account", "kuliah", "kampus", "unias",
-        "universitas", "dosen", "mahasiswa", "nilai", "ipk", "ips", "semester",
-        "ujian", "uts", "uas", "cuti", "surat", "beasiswa", "ukt", "spp", "bayar",
-        "registrasi", "siakad", "baak", "fakultas", "prodi", "skripsi", "wisuda"
-    )
-    kata_luar_topik = (
-        "nasi goreng", "resep", "masak", "memasak", "makanan", "minuman", "kue",
-        "game", "bola", "film", "lagu", "musik", "cuaca", "pacar", "jodoh", "ramalan"
-    )
-    if not any(a in teks for a in kata_kunci_akademik) and any(o in teks for o in kata_luar_topik):
-        return (
-            "Maaf, saya adalah **Chatbot Akademik Universitas Nias (UNIAS)** yang khusus melayani "
-            "pertanyaan seputar informasi dan administrasi akademik kampus (seperti KRS, KHS, SKS, "
-            "pembayaran Virtual Account, beasiswa, surat aktif kuliah, cuti akademik, dan jadwal ujian). "
-            "Silakan ajukan pertanyaan seputar akademik Universitas Nias."
-        )
-
     return None
 
 
-# 5. System Prompt Padat (Hemat Kuota Token Gratis)
+# 5. System Prompt Padat Khusus Universitas Nias (UNIAS)
 def buat_system_prompt(data_akademik):
-    # separators=(',', ':') menghapus spasi berlebih agar hemat ~40% kuota token gratis
     teks_referensi = json.dumps(data_akademik, ensure_ascii=False, separators=(",", ":"))
 
     return (
@@ -194,18 +185,39 @@ def buat_system_prompt(data_akademik):
         "1) Jawab ramah, sopan, dan ringkas dalam bahasa Indonesia. "
         "2) Jawab HANYA berdasarkan data referensi UNIAS berikut; jangan mengarang biaya, tanggal, atau nomor rekening. "
         "3) Jika info detail belum ada di referensi, arahkan mahasiswa cek https://unias.ac.id/, SIAKAD UNIAS, atau BAAK/Fakultas UNIAS. "
-        "4) Jika pengguna bertanya tentang kampus lain atau topik di luar akademik kampus, tolak dengan sopan dan jelaskan kamu khusus melayani akademik Universitas Nias (UNIAS). "
+        "4) Jika pengguna bertanya tentang kampus lain atau topik di luar akademik kampus (seperti makanan, resep, hiburan, cuaca, dll.), tolak dengan sopan dan jelaskan bahwa kamu khusus melayani informasi akademik Universitas Nias (UNIAS). "
         f"Data referensi UNIAS: {teks_referensi}"
     )
 
 
-# 6. Route Halaman Utama
+# 6. Daftar Model Gemini Aktif + Auto-Fallback
+def ambil_kandidat_model():
+    kandidat = [
+        "gemini-3.8-flash",
+        "gemini-3.8-flash-lite"
+    ]
+    try:
+        for m in client.models.list():
+            nama = getattr(m, "name", "")
+            nama_kecil = nama.lower()
+            if "flash" in nama_kecil and not any(
+                kata in nama_kecil for kata in ("embedding", "image", "audio", "tts", "veo", "imagen", "thinking", "2.0", "2.5")
+            ):
+                nama_bersih = nama.replace("models/", "")
+                if nama_bersih not in kandidat:
+                    kandidat.append(nama_bersih)
+    except Exception:
+        pass
+    return kandidat[:4]
+
+
+# 7. Route Halaman Utama
 @app.route("/")
 def index():
     return render_template("index.html")
 
 
-# 7. Endpoint Chat
+# 8. Endpoint Chat
 @app.route("/chat", methods=["POST"])
 def chat():
     data_masuk = request.get_json(silent=True) or {}
@@ -217,18 +229,17 @@ def chat():
 
     data_akademik = muat_data_akademik()
 
-    # Langkah A: Jalur instan lokal (0 detik, tanpa menyentuh kuota API)
+    # Langkah A: Jalur instan lokal
     jawaban_instan = cari_jawaban_instan(pesan_user, data_akademik)
     if jawaban_instan:
         return jsonify({"reply": jawaban_instan})
 
-    # Langkah B: Jalur AI Gemini (Hemat Kuota)
+    # Langkah B: Jalur AI Gemini
     if client is None:
         return jsonify({
             "reply": "Konfigurasi GEMINI_API_KEY belum terbaca di server Vercel. Pastikan sudah ditambahkan di Settings -> Environment Variables lalu di-Redeploy."
         }), 500
 
-    # Batasi riwayat ke 4 pesan terakhir agar kuota gratis tidak cepat habis
     daftar_percakapan = []
     for item in riwayat_chat[-4:]:
         peran = item.get("role")
@@ -242,10 +253,7 @@ def chat():
         types.Content(role="user", parts=[types.Part.from_text(text=pesan_user)])
     )
 
-    kandidat_model = ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
-    error_terakhir = ""
-
-    for nama_model in kandidat_model:
+    for nama_model in ambil_kandidat_model():
         try:
             response = client.models.generate_content(
                 model=nama_model,
@@ -258,13 +266,15 @@ def chat():
             jawaban_ai = response.text if response.text else "Maaf, saya belum bisa memproses jawaban saat ini."
             return jsonify({"reply": jawaban_ai})
         except Exception as error:
-            error_terakhir = str(error)
-            print(f"Model {nama_model} gagal: {error_terakhir}")
+            print(f"Model {nama_model} gagal: {error}")
             continue
 
-    # Tampilkan penyebab teknis secara jelas agar mudah diperbaiki jika masih gagal
     return jsonify({
-        "reply": f"Kendala koneksi AI: {error_terakhir[:140]}. Silakan cek https://unias.ac.id/ atau pilih topik pada tombol di bawah."
+        "reply": (
+            "Maaf, layanan AI sedang mengalami gangguan sementara. "
+            "Saya khusus melayani informasi akademik **Universitas Nias (UNIAS)**—silakan pilih topik pada tombol di bawah "
+            "atau kunjungi laman resmi https://unias.ac.id/."
+        )
     }), 503
 
 
