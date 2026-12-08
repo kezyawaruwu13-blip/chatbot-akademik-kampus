@@ -1,106 +1,59 @@
 {
-  "identitas_layanan": {
-    "nama_chatbot": "Chatbot Akademik Kampus",
-    "unit_layanan": "Biro Administrasi Akademik dan Kemahasiswaan (BAAK) / Bagian Akademik Fakultas",
-    "jam_operasional_loket": "Senin - Jumat, pukul 08.00 - 16.00 WIB (istirahat pukul 12.00 - 13.00 WIB)"
+  "identitas_kampus": {
+    "nama_resmi": "Universitas Nias (UNIAS)",
+    "singkatan": "UNIAS",
+    "lokasi": "Kota Gunungsitoli, Kepulauan Nias, Sumatera Utara",
+    "website_resmi": "https://unias.ac.id/",
+    "unit_layanan_akademik": "Biro Administrasi Akademik dan Kemahasiswaan (BAAK) Universitas Nias",
+    "portal_akademik": "Sistem Informasi Akademik (SIAKAD) Universitas Nias"
   },
-  "istilah_akademik": {
-    "KRS": {
-      "kepanjangan": "Kartu Rencana Studi",
-      "pengertian": "Dokumen resmi berisi daftar mata kuliah yang dipilih dan akan ditempuh oleh mahasiswa pada satu semester berjalan.",
-      "cara_pengisian": [
-        "1. Pastikan sudah melakukan pembayaran uang kuliah (UKT/SPP) sesuai jadwal registrasi semester.",
-        "2. Login ke Sistem Informasi Akademik (SIAKAD) menggunakan NIM dan kata sandi masing-masing.",
-        "3. Pilih menu 'Pengisian KRS' atau 'Kontrak Mata Kuliah'.",
-        "4. Pilih mata kuliah yang ditawarkan sesuai semester dan pastikan total SKS tidak melebihi batas maksimal berdasarkan IPK semester sebelumnya.",
-        "5. Klik 'Simpan' atau 'Ajukan Verifikasi', lalu hubungi Dosen Pembimbing Akademik (PA) untuk proses persetujuan (validasi)."
-      ]
-    },
-    "KHS": {
-      "kepanjangan": "Kartu Hasil Studi",
-      "pengertian": "Laporan resmi hasil evaluasi belajar mahasiswa pada akhir setiap semester yang memuat daftar mata kuliah yang diambil, bobot SKS, nilai huruf, Indeks Prestasi Semester (IPS), dan Indeks Prestasi Kumulatif (IPK)."
-    },
-    "SKS": {
-      "kepanjangan": "Satuan Kredit Semester",
-      "pengertian": "Takaran beban studi mahasiswa dan beban kerja dosen dalam proses pembelajaran per minggu selama satu semester. Umumnya 1 SKS kuliah tatap muka setara dengan 50 menit kegiatan belajar tatap muka, 60 menit penugasan terstruktur, dan 60 menit kegiatan mandiri per minggu."
-    }
+  "krs": {
+    "pengertian": "Kartu Rencana Studi (KRS) di Universitas Nias (UNIAS) adalah daftar mata kuliah yang direncanakan dan diambil mahasiswa UNIAS pada setiap semester berjalan.",
+    "cara_mengisi": [
+      "Pastikan mahasiswa telah menyelesaikan kewajiban registrasi/pembayaran administrasi semester berjalan sesuai ketentuan Universitas Nias.",
+      "Login ke portal SIAKAD Universitas Nias menggunakan NIM dan kata sandi mahasiswa.",
+      "Buka menu pengisian KRS pada periode jadwal yang ditetapkan dalam kalender akademik UNIAS.",
+      "Pilih mata kuliah sesuai kurikulum program studi dan batas maksimal SKS yang diizinkan.",
+      "Simpan KRS lalu ajukan verifikasi/validasi kepada Dosen Pembimbing Akademik (PA) masing-masing."
+    ],
+    "kendala_belum_diverifikasi": "Jika KRS belum diverifikasi, mahasiswa UNIAS disarankan segera menghubungi Dosen Pembimbing Akademik (PA) atau melapor ke bagian administrasi Program Studi / Fakultas di lingkungan Universitas Nias sebelum masa pengisian KRS berakhir."
   },
-  "prosedur_akademik": {
-    "kontrak_mata_kuliah": {
-      "judul": "Prosedur Kontrak Mata Kuliah",
-      "langkah": [
-        "1. Konsultasikan rencana pemilihan mata kuliah dengan Dosen Pembimbing Akademik (PA) sebelum masa pengisian KRS berakhir.",
-        "2. Buka menu KRS di portal SIAKAD kampus.",
-        "3. Perhatikan prasyarat mata kuliah (beberapa mata kuliah lanjutan mewajibkan kelulusan mata kuliah dasar terlebih dahulu).",
-        "4. Centang mata kuliah wajib dan mata kuliah pilihan yang tersedia sesuai kelas yang ditentukan.",
-        "5. Simpan perubahan dan cetak/unduh bukti KRS setelah disetujui oleh Dosen PA."
-      ]
-    },
-    "krs_belum_diverifikasi": {
-      "judul": "Penanganan KRS yang Belum Diverifikasi",
-      "langkah": [
-        "1. Pastikan Anda sudah menekan tombol 'Ajukan/Finalisasi KRS' di portal SIAKAD (bukan sekadar disimpan sebagai draf).",
-        "2. Hubungi Dosen Pembimbing Akademik (PA) secara sopan melalui pesan resmi atau temui langsung di kampus dengan membawa bukti pembayaran semester berjalan.",
-        "3. Jika Dosen PA berhalangan tetap atau sedang tugas luar kota dalam waktu lama, laporkan ke Ketua Program Studi (Kaprodi) atau Bagian Akademik Fakultas untuk bantuan validasi sebelum batas akhir masa pengisian KRS."
-      ]
-    },
-    "surat_aktif_kuliah": {
-      "judul": "Prosedur Pengurusan Surat Keterangan Aktif Kuliah",
-      "syarat": [
-        "Status mahasiswa tercatat aktif pada semester berjalan (sudah membayar UKT/SPP dan mengisi KRS).",
-        "Fotokopi atau pindaian Kartu Tanda Mahasiswa (KTM).",
-        "Bukti pembayaran uang kuliah semester terakhir / KRS aktif."
-      ],
-      "langkah": [
-        "1. Ajukan permohonan melalui layanan administrasi akademik fakultas atau portal layanan surat mahasiswa (jika tersedia).",
-        "2. Isi formulir permohonan dengan mencantumkan nama lengkap, NIM, program studi, semester, serta keperluan pembuatan surat (misalnya untuk beasiswa, tunjangan orang tua, atau BPJS).",
-        "3. Lampirkan berkas persyaratan yang diminta.",
-        "4. Tunggu proses verifikasi dan penandatanganan oleh pejabat fakultas/akademik (estimasi 1-3 hari kerja), lalu ambil surat fisik atau unduh dokumen digitalnya."
-      ]
-    },
-    "cuti_akademik": {
-      "judul": "Prosedur Pengajuan Cuti Akademik",
-      "ketentuan": "Cuti akademik adalah penundaan kegiatan akademik sementara atas izin pimpinan perguruan tinggi. Mahasiswa yang cuti tidak diperbolehkan mengikuti perkuliahan maupun ujian pada semester tersebut.",
-      "langkah": [
-        "1. Ajukan permohonan cuti akademik sebelum masa pengisian KRS berakhir pada semester berjalan.",
-        "2. Buat surat permohonan cuti akademik yang ditujukan kepada Rektor/Dekan melalui Ketua Program Studi dan ditandatangani oleh mahasiswa, orang tua/wali, serta Dosen PA.",
-        "3. Lampirkan bukti bebas tunggakan administrasi keuangan dan perpustakaan.",
-        "4. Serahkan berkas permohonan ke Bagian Akademik untuk penerbitan Surat Keputusan (SK) Cuti Akademik."
-      ]
-    }
+  "khs": {
+    "pengertian": "Kartu Hasil Studi (KHS) adalah dokumen resmi Universitas Nias yang memuat nilai akhir mata kuliah, Indeks Prestasi Semester (IPS), dan Indeks Prestasi Kumulatif (IPK) mahasiswa setelah seluruh nilai diinput dosen.",
+    "cara_akses": "Mahasiswa dapat melihat dan mengunduh KHS melalui portal SIAKAD Universitas Nias setelah jadwal penginputan nilai semester selesai."
   },
-  "keuangan_dan_virtual_account": {
-    "pembayaran_va": {
-      "judul": "Cara Pembayaran Uang Kuliah Melalui Virtual Account (VA)",
-      "langkah": [
-        "1. Login ke portal SIAKAD atau sistem keuangan mahasiswa untuk melihat nomor tagihan Virtual Account (VA) yang aktif.",
-        "2. Catat atau salin nomor kode Virtual Account secara teliti dan periksa nominal tagihan yang tertera.",
-        "3. Lakukan pembayaran melalui kanal bank mitra kampus (Mobile Banking, ATM, Internet Banking, atau Teller Bank) dengan memilih menu 'Pembayaran / Virtual Account'.",
-        "4. Pastikan nama mahasiswa dan nominal tagihan yang muncul di layar konfirmasi pembayaran sudah sesuai sebelum memasukkan PIN.",
-        "5. Simpan struk atau tangkapan layar bukti transaksi sebagai arsip resmi. Status pembayaran di SIAKAD umumnya terverifikasi otomatis setelah transaksi berhasil."
-      ]
-    },
-    "kendala_kode_va": {
-      "judul": "Solusi Jika Kode Virtual Account (VA) Tidak Dapat Digunakan",
-      "penyebab_dan_solusi": [
-        "1. Masa berlaku kode VA sudah kedaluwarsa: Buat ulang (generate) kode VA baru melalui menu tagihan keuangan di SIAKAD.",
-        "2. Salah memilih bank atau jenis menu pembayaran: Pastikan Anda membayar melalui bank mitra yang sesuai dengan awalan kode VA dan memilih menu 'Virtual Account' (bukan transfer antarbank biasa).",
-        "3. Jadwal pembayaran belum dibuka atau sudah ditutup: Periksa kembali kalender akademik untuk memastikan masa pembayaran uang kuliah sedang berlangsung.",
-        "4. Jika kode VA masih gagal atau muncul keterangan 'tagihan tidak ditemukan', segera hubungi Bagian Keuangan atau Bagian Akademik kampus dengan melampirkan tangkapan layar (screenshot) pesan error dan NIM Anda."
-      ]
-    }
+  "sks": {
+    "pengertian": "Satuan Kredit Semester (SKS) adalah takaran beban studi mahasiswa Universitas Nias pada tiap mata kuliah dalam satu semester.",
+    "ketentuan_pengambilan": "Jumlah maksimal SKS yang dapat diambil pada semester berikutnya ditentukan berdasarkan perolehan Indeks Prestasi Semester (IPS) sebelumnya sesuai peraturan akademik Universitas Nias."
   },
-  "perkuliahan_dan_ujian": {
-    "uts_dan_uas": {
-      "informasi": "Ujian Tengah Semester (UTS) dilaksanakan pada pertengahan semester (sekitar pertemuan ke-8), sedangkan Ujian Akhir Semester (UAS) dilaksanakan pada akhir semester (sekitar pertemuan ke-16).",
-      "syarat_mengikuti_ujian": [
-        "Terdaftar resmi pada mata kuliah terkait di KRS yang telah divalidasi.",
-        "Memenuhi syarat persentase kehadiran minimal perkuliahan sesuai peraturan akademik kampus (umumnya minimal 75% kehadiran).",
-        "Telah melunasi kewajiban administrasi uang kuliah dan mencetak Kartu Ujian dari portal SIAKAD."
-      ]
-    },
-    "jadwal_perkuliahan": {
-      "informasi": "Jadwal perkuliahan, ruang kelas, serta jadwal UTS/UAS resmi dapat dilihat langsung pada akun SIAKAD masing-masing mahasiswa atau papan pengumuman/website resmi Program Studi sebelum perkuliahan dimulai."
-    }
+  "pembayaran_va": {
+    "pengertian": "Virtual Account (VA) adalah nomor rekening virtual khusus yang diterbitkan untuk setiap mahasiswa Universitas Nias guna mempermudah verifikasi pembayaran biaya pendidikan secara otomatis.",
+    "cara_bayar": [
+      "Cek nomor kode Virtual Account (VA) dan nominal tagihan aktif pada akun SIAKAD atau bagian keuangan Universitas Nias.",
+      "Lakukan pembayaran melalui teller bank mitra, ATM, atau Mobile Banking sesuai bank penerbit VA.",
+      "Pastikan nama mahasiswa UNIAS dan nominal tagihan yang muncul di layar konfirmasi sudah sesuai sebelum menyelesaikan transaksi.",
+      "Simpan bukti pembayaran sebagai arsip jika sewaktu-waktu diperlukan untuk verifikasi."
+    ],
+    "kendala_kode_va": "Apabila kode VA tidak dapat digunakan atau tagihan tidak muncul, periksa apakah masa berlaku kode VA telah kedaluwarsa atau segera hubungi Bagian Keuangan / BAAK Universitas Nias untuk penerbitan ulang kode VA."
+  },
+  "surat_aktif_kuliah": {
+    "pengertian": "Surat Keterangan Aktif Kuliah adalah surat resmi yang dikeluarkan oleh Universitas Nias untuk menyatakan bahwa mahasiswa yang bersangkutan berstatus aktif pada semester berjalan (misalnya untuk keperluan beasiswa, tunjangan orang tua, atau administrasi lainnya).",
+    "prosedur_pengajuan": [
+      "Siapkan persyaratan pendukung seperti bukti registrasi/KRS semester berjalan dan Kartu Tanda Mahasiswa (KTM).",
+      "Ajukan permohonan melalui layanan administrasi Fakultas atau BAAK Universitas Nias (atau melalui layanan daring kampus jika tersedia).",
+      "Tunggu proses verifikasi dan penandatanganan oleh pejabat berwenang di Fakultas/Universitas."
+    ]
+  },
+  "cuti_akademik": {
+    "pengertian": "Cuti Akademik adalah masa penundaan kegiatan perkuliahan sementara waktu atas izin resmi Rektor/Pimpinan Universitas Nias karena alasan tertentu yang sah.",
+    "ketentuan_umum": "Pengajuan cuti akademik wajib dilakukan sebelum atau pada masa registrasi awal semester berjalan dengan persetujuan Dosen Pembimbing Akademik (PA), Ketua Program Studi, Dekan Fakultas, dan diproses melalui BAAK Universitas Nias."
+  },
+  "jadwal_ujian": {
+    "jenis_ujian": "Evaluasi pembelajaran di Universitas Nias mencakup Ujian Tengah Semester (UTS) dan Ujian Akhir Semester (UAS) yang pelaksanaannya mengikuti Kalender Akademik UNIAS.",
+    "informasi_jadwal": "Jadwal rinci ujian per mata kuliah diumumkan melalui portal SIAKAD, papan pengumuman Fakultas/Program Studi, serta laman informasi resmi Universitas Nias di https://unias.ac.id/."
+  },
+  "kontak_dan_informasi_resmi": {
+    "website": "https://unias.ac.id/",
+    "saran_layanan": "Untuk informasi pengumuman terbaru, kalender akademik spesifik, rincian biaya UKT/SPP, dan layanan administrasi langsung, mahasiswa dapat mengakses website resmi Universitas Nias (https://unias.ac.id/) atau mendatangi BAAK / sekretariat Fakultas masing-masing."
   }
 }
