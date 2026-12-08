@@ -13,12 +13,12 @@ app = Flask(__name__)
 # 2. Mengambil API Key dari environment variable
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 
-# Inisialisasi client Google Gemini dengan batas waktu 20 detik per percobaan model
+# Batas waktu 8 detik per model agar tetap masuk dalam batas eksekusi serverless Vercel
 client = None
 if GEMINI_API_KEY and GEMINI_API_KEY != "MASUKKAN_API_KEY_GEMINI_ANDA_DI_SINI":
     client = genai.Client(
         api_key=GEMINI_API_KEY,
-        http_options=types.HttpOptions(timeout=20000)
+        http_options=types.HttpOptions(timeout=8000)
     )
 
 
@@ -33,9 +33,124 @@ def muat_data_akademik():
         return {}
 
 
-# 4. Fungsi untuk menyusun aturan (System Prompt) khusus Universitas Nias (UNIAS)
-def buat_system_prompt():
-    data_akademik = muat_data_akademik()
+# 4. Jalur Instan Lokal (0 Detik Tanpa Antrean) untuk Topik Utama di akademik.json
+def cari_jawaban_instan(pesan_user, data):
+    if not data:
+        return None
+
+    teks = pesan_user.lower().strip()
+
+    # Jika pengguna menanyakan kampus lain, biarkan AI yang menjawab/menolak secara kontekstual
+    kampus_lain = ("universitas indonesia", "ugm", "itb", "usu", "unimed", "unp", "ipb", "unair", "undip", "kampus lain")
+    if any(k in teks for k in kampus_lain):
+        return None
+
+    # A. Kendala KRS belum diverifikasi
+    if "krs" in teks and any(k in teks for k in ("verifikasi", "diverifikasi", "acc", "validasi", "belum")):
+        krs = data.get("krs", {})
+        if krs.get("kendala_belum_diverifikasi"):
+            return f"**Solusi KRS Belum Diverifikasi (UNIAS):**\n{krs['kendala_belum_diverifikasi']}"
+
+    # B. Pengertian & Cara Mengisi KRS
+    if "krs" in teks or "kartu rencana studi" in teks:
+        krs = data.get("krs", {})
+        if krs:
+            langkah = "\n".join(f"{i}. {item}" for i, item in enumerate(krs.get("cara_mengisi", []), 1))
+            return (
+                f"**Kartu Rencana Studi (KRS) — Universitas Nias**\n"
+                f"{krs.get('pengertian', '')}\n\n"
+                f"**Langkah Pengisian KRS di SIAKAD UNIAS:**\n{langkah}"
+            )
+
+    # C. Kartu Hasil Studi (KHS)
+    if "khs" in teks or "kartu hasil studi" in teks or "lihat nilai" in teks:
+        khs = data.get("khs", {})
+        if khs:
+            return (
+                f"**Kartu Hasil Studi (KHS) — Universitas Nias**\n"
+                f"{khs.get('pengertian', '')}\n\n"
+                f"**Cara Mengakses KHS:**\n{khs.get('cara_akses', '')}"
+            )
+
+    # D. Satuan Kredit Semester (SKS)
+    if "sks" in teks or "satuan kredit semester" in teks or "beban studi" in teks:
+        sks = data.get("sks", {})
+        if sks:
+            return (
+                f"**Ketentuan SKS — Universitas Nias**\n"
+                f"{sks.get('pengertian', '')}\n\n"
+                f"**Aturan Pengambilan SKS:**\n{sks.get('ketentuan_pengambilan', '')}"
+            )
+
+    # E. Kendala Kode Virtual Account (VA)
+    if ("va" in teks or "virtual account" in teks) and any(
+        k in teks for k in ("tidak bisa", "gagal", "error", "kendala", "kedaluwarsa", "masalah", "invalid")
+    ):
+        va = data.get("pembayaran_va", {})
+        if va.get("kendala_kode_va"):
+            return f"**Solusi Kendala Kode Virtual Account (VA) UNIAS:**\n{va['kendala_kode_va']}"
+
+    # F. Pembayaran via Virtual Account (VA)
+    if "va" in teks or "virtual account" in teks or "bayar kuliah" in teks or "pembayaran" in teks:
+        va = data.get("pembayaran_va", {})
+        if va:
+            langkah = "\n".join(f"{i}. {item}" for i, item in enumerate(va.get("cara_bayar", []), 1))
+            return (
+                f"**Pembayaran Kuliah via Virtual Account (VA) — UNIAS**\n"
+                f"{va.get('pengertian', '')}\n\n"
+                f"**Cara Pembayaran:**\n{langkah}"
+            )
+
+    # G. Surat Keterangan Aktif Kuliah
+    if "aktif kuliah" in teks or "surat aktif" in teks or "surat keterangan" in teks:
+        surat = data.get("surat_aktif_kuliah", {})
+        if surat:
+            langkah = "\n".join(f"{i}. {item}" for i, item in enumerate(surat.get("prosedur_pengajuan", []), 1))
+            return (
+                f"**Surat Keterangan Aktif Kuliah — Universitas Nias**\n"
+                f"{surat.get('pengertian', '')}\n\n"
+                f"**Prosedur Pengajuan:**\n{langkah}"
+            )
+
+    # H. Cuti Akademik
+    if "cuti" in teks:
+        cuti = data.get("cuti_akademik", {})
+        if cuti:
+            return (
+                f"**Cuti Akademik — Universitas Nias**\n"
+                f"{cuti.get('pengertian', '')}\n\n"
+                f"**Ketentuan Pengajuan:**\n{cuti.get('ketentuan_umum', '')}"
+            )
+
+    # I. Jadwal Ujian (UTS / UAS)
+    if "ujian" in teks or "uts" in teks or "uas" in teks:
+        ujian = data.get("jadwal_ujian", {})
+        if ujian:
+            return (
+                f"**Informasi Ujian (UTS & UAS) — Universitas Nias**\n"
+                f"{ujian.get('jenis_ujian', '')}\n\n"
+                f"**Cek Jadwal Ujian:**\n{ujian.get('informasi_jadwal', '')}"
+            )
+
+    # J. Identitas & Website Resmi UNIAS
+    if any(k in teks for k in ("tentang unias", "website unias", "alamat unias", "lokasi unias", "baak", "siakad", "kontak")):
+        identitas = data.get("identitas_kampus", {})
+        kontak = data.get("kontak_dan_informasi_resmi", {})
+        if identitas:
+            return (
+                f"**{identitas.get('nama_resmi', 'Universitas Nias (UNIAS)')}**\n"
+                f"• **Lokasi:** {identitas.get('lokasi', 'Kota Gunungsitoli')}\n"
+                f"• **Website Resmi:** {identitas.get('website_resmi', 'https://unias.ac.id/')}\n"
+                f"• **Unit Layanan:** {identitas.get('unit_layanan_akademik', 'BAAK UNIAS')}\n"
+                f"• **Portal Akademik:** {identitas.get('portal_akademik', 'SIAKAD UNIAS')}\n\n"
+                f"{kontak.get('saran_layanan', '')}"
+            )
+
+    return None
+
+
+# 5. Fungsi untuk menyusun aturan (System Prompt) khusus Universitas Nias (UNIAS)
+def buat_system_prompt(data_akademik):
     teks_referensi = json.dumps(data_akademik, ensure_ascii=False, indent=2)
 
     return f"""
@@ -56,42 +171,15 @@ REFERENSI DATA AKADEMIK UNIVERSITAS NIAS (UNIAS):
 """
 
 
-# Mencari daftar model Flash alternatif dari API jika model utama sedang padat
-def ambil_daftar_model():
-    daftar_model = [
-        "gemini-3.8-flash",
-        "gemini-3.8-flash-lite",
-        "gemini-2.5-flash-lite"
-    ]
-    try:
-        for m in client.models.list():
-            nama = getattr(m, "name", "")
-            nama_kecil = nama.lower()
-            if "flash" in nama_kecil and not any(
-                kata in nama_kecil for kata in ("embedding", "image", "audio", "tts", "veo", "imagen", "thinking")
-            ):
-                nama_bersih = nama.replace("models/", "")
-                if nama_bersih not in daftar_model:
-                    daftar_model.append(nama_bersih)
-    except Exception:
-        pass
-    return daftar_model[:5]
-
-
-# 5. Route Halaman Utama Website
+# 6. Route Halaman Utama Website
 @app.route("/")
 def index():
     return render_template("index.html")
 
 
-# 6. Endpoint API untuk Menerima dan Membalas Pesan Mahasiswa UNIAS
+# 7. Endpoint API untuk Menerima dan Membalas Pesan Mahasiswa UNIAS
 @app.route("/chat", methods=["POST"])
 def chat():
-    if client is None:
-        return jsonify({
-            "reply": "Konfigurasi API Key AI belum ditemukan. Silakan periksa environment variable server."
-        }), 500
-
     data_masuk = request.get_json(silent=True) or {}
     pesan_user = data_masuk.get("message", "").strip()
     riwayat_chat = data_masuk.get("history", [])
@@ -99,8 +187,21 @@ def chat():
     if not pesan_user:
         return jsonify({"reply": "Silakan ketik pertanyaan seputar akademik Universitas Nias terlebih dahulu."}), 400
 
+    data_akademik = muat_data_akademik()
+
+    # Langkah A: Cek jalur instan lokal terlebih dahulu (0 detik, bebas antrean server AI)
+    jawaban_instan = cari_jawaban_instan(pesan_user, data_akademik)
+    if jawaban_instan:
+        return jsonify({"reply": jawaban_instan})
+
+    # Langkah B: Jika pertanyaan bebas/lanjutan, teruskan ke Google Gemini API
+    if client is None:
+        return jsonify({
+            "reply": "Konfigurasi API Key AI belum ditemukan. Silakan periksa environment variable server."
+        }), 500
+
     daftar_percakapan = []
-    for item in riwayat_chat[-10:]:
+    for item in riwayat_chat[-6:]:
         peran = item.get("role")
         teks = item.get("text", "").strip()
         if peran in ("user", "model") and teks:
@@ -118,30 +219,33 @@ def chat():
         )
     )
 
-    kandidat_model = ambil_daftar_model()
+    # Daftar model cepat tanpa memanggil models.list() agar tidak menambah jeda waktu
+    kandidat_model = [
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite",
+        "gemini-2.0-flash"
+    ]
+
     for nama_model in kandidat_model:
         try:
-            print(f"Mencoba mengirim pertanyaan ke model: {nama_model}...")
             response = client.models.generate_content(
                 model=nama_model,
                 contents=daftar_percakapan,
                 config=types.GenerateContentConfig(
-                    system_instruction=buat_system_prompt(),
+                    system_instruction=buat_system_prompt(data_akademik),
                     temperature=0.3,
                 )
             )
 
             jawaban_ai = response.text if response.text else "Maaf, saya belum bisa memproses jawaban saat ini."
-            print(f"Berhasil dijawab oleh model: {nama_model}")
             return jsonify({"reply": jawaban_ai})
 
         except Exception as error:
-            pesan_error = str(error)
-            print(f"Model {nama_model} gagal: {pesan_error}")
+            print(f"Model {nama_model} gagal: {error}")
             continue
 
     return jsonify({
-        "reply": "Semua jalur server AI sedang mengalami antrean tinggi sementara waktu. Silakan coba kirim ulang pertanyaan Anda beberapa saat lagi."
+        "reply": "Layanan AI sedang sibuk sementara waktu. Untuk informasi resmi Universitas Nias, silakan kunjungi https://unias.ac.id/ atau pilih topik pada tombol pertanyaan populer di bawah."
     }), 503
 
 
